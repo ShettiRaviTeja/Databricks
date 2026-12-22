@@ -119,3 +119,92 @@ SET TBLPROPERTIES (
     'delta.checkpointInterval' = '10'
 );
 ```
+- The actual checkpoint behavior can depend on the Delta Lake implementation, runtime and configuration.
+#### Why is Parquet used for checkpoints?
+- Because Parquet is a columnar storage format.
+- It provides:
+  - Efficient storage
+  - Compression
+  - Efficient metadata reading
+  - Better performance when processing large metadata snapshots
+- Important distinction:
+  - JSON transaction logs record individual committed changes.
+  - Parquet checkpoints store the accumulated table state at a particular version.
+
+
+## CRC Files
+- CRC stands for Cyclic Redundancy Check.
+- It is a technique used to detect data corruption by calculating a checksum.
+- In Databricks Delta Lake, you may encounter files such as:
+```
+_delta_log/
+    |
+    |---- 00000000000000000010.json
+    |---- 00000000000000000010.crc
+```
+- The CRC file contains checksum information associated with a transaction log version.
+- Its purpose is to help detect corruption or inconsistencies in the corresponding log data.
+### How does CRC work?
+- Suppose Delta Lake creates a JSON transaction log:
+```
+00000000000000000010.json
+```
+- A checksum can be calculated for the corresponding log information.
+- Conceptually:
+```
+JSON Transaction Log
+         |
+         v
+   Calculate CRC
+         |
+         v
+   Checksum Value
+         |
+         v
+      .crc file
+```
+- When the relevant integrity verification is performed, the checksum can be used to identify whether the data has been altered or corrupted.
+- Important: CRC files are implementation-specific auxiliary files. They are not the primary source of truth for Delta table transactions, and their presence and exact format can vary across runtimes and implementations.
+
+
+## What is _last_checkpoint?
+- It is a small JSON metadata file that identifies that latest checkpoint.
+- For example:
+```
+{
+  "version": 10,
+  "size": 25,
+  "parts": 1
+}
+```
+- It tells Delta Lake that a checkpoint exists at version 10.
+- Instead of searching through the transaction log directory to identify the latest checkpoint, Delta Lake can use this metadata to locate it.
+- The process looks like this:
+```
+                  Delta Table
+                      |
+                   _delta_log
+                      |
+                      v
+               _last_checkpoint
+                      |
+                      v
+              Checkpoint Version 10
+                      |
+                      v
+             Read JSON Versions
+                  11 to 15
+                      |
+                      v
+              Current Table State
+```
+
+# Complete Flow
+- Delta Lake:
+        1. Locates the transaction log.
+        2. Identifies an appropriate checkpoint, if available.
+        3. Loads the checkpoint.
+        4. Applies subsequent JSON transaction logs.
+        5. Reconstructs the latest table snapshot.
+        6. Reads the active Parquet data files.
+- This is how Delta Lake determines which Parquet files belong to the current table version.
