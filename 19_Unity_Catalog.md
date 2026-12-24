@@ -9,7 +9,7 @@
   - Data auditing
   - Access to cloud storage such as Azure Data Lake Storage Gen2 (ADLS).
 
-## Unity Catalog Architecture
+# Topic 1: Unity Catalog Architecture
 - It has two important aspects:
 1. Data Organization
 ```
@@ -182,3 +182,59 @@ Storage Account: databricadls
 - It combines:
   - Storage Credential
   - ADLS Gen2 storage path
+
+# Topic 2: Catalog, Schema, Tables, Views and Volumes
+## Catalog:
+- A catalog is the first organizational layer inside a Unity Catalog metastore.
+- Think of a catalog as a container that groups related databases (schemas).
+- Why do we create multiple catalogs?
+  - Suppose we have three environments:
+    - Development
+    - Testing
+    - Production
+- We can create three catalogs:
+```
+Metastore
+    |
+    |--- dev_catalog
+    |
+    |--- test_catalog
+    |
+    |--- prod_catalog
+```
+- This helps us separate environments and manage their permissions independently.
+- For example, developers might have write access to dev_catalog but only read access to prod_catalog.
+## Schema
+- A schema is a logical container inside a catalog.
+- It organizes tables, views, volumes and functions.
+## Tables
+- A table stores structured data in rows and columns.
+- In Unity Catalog, we commonly work with two types of tables:
+1. Managed Tables
+2. External Tables
+### 1. Managed Tables
+- In a managed table, Databricks manages both:
+  - Table metadata
+  - Data storage lifecycle
+### 2. External Table
+- In an external table, Databricks manages the metadata, but the data is stored at a location that you manage.
+- Here, the table metadata is registered in Unity Catalog, while the actual data remains at the specified storage location.
+- When we drop the external table, the table registration and metadata are removed, but the underlying data files remain in storage.
+## Views
+- A view is a virtual table created using a SQL query.
+- It generally doesn't store the actual query result.
+- Instead, whenever we query the view, Databricks executes its underlying SQL query.
+## Volumes
+- A Volume is a Unity Catalog object used to govern access to non-tabular files.
+- Examples:
+  - CSV files
+  - JSON files
+  - XML files
+  - PDF files
+  - Images
+  - Text files
+- These are files, not database tables.
+- We can use Unity Catalog Volumes to organize and govern access to them.
+- Types of Volumes:
+1. Managed Volume: Databricks manages the storage location and lifecycle of the volume.
+2. External Volume: An external volume points to an existing storage location in cloud storage.
