@@ -155,7 +155,7 @@ FROM principal;
 ```
 REVOKE SELECT
 ON TABLE retail_catalog.gold.customer_summary
-TO 'data_analysts';
+FROM 'data_analysts';
 ```
 - Now the group no longer has that direct SELECT grant.
 
