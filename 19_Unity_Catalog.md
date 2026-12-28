@@ -238,3 +238,18 @@ Metastore
 - Types of Volumes:
 1. Managed Volume: Databricks manages the storage location and lifecycle of the volume.
 2. External Volume: An external volume points to an existing storage location in cloud storage.
+
+
+# Data Masking
+- It is used to mask the sensitive data.
+- We will use one built-in function here to mask the data for particular groups.
+- That is: is_account_group_member("admins").
+```
+CREATE FUNCTION catalog.schema.function_name(salary STRING)
+  RETURN CASE WHEN is_account_group_member("admins") THEN salary ELSE "***-**-***" END;
+```
+- Now the function will be created.
+- We should apply that function on the table.
+```
+ALTER TABLE TAB_NAME ALTER COLUMN salary SET MASK fun_name;
+```
