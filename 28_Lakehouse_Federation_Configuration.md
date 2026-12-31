@@ -113,3 +113,8 @@ DESCRIBE TABLE neon_catalog.retail_schema.customers;
 SELECT *
 FROM neon_catalog.retail_schema.customers;
 ```
+
+## To refresh the foreign schema
+```
+REFRESH FOREIGN SCHEMA neon_catalog.retail_schema;
+```
